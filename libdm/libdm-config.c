@@ -41,6 +41,8 @@ enum {
 	TOK_EOF
 };
 
+#define MAX_SECTION_DEPTH 128
+
 struct parser {
 	const char *fb, *fe;		/* file limits */
 
@@ -53,6 +55,7 @@ struct parser {
 	int no_dup_node_check;	/* whether to disable dup node checking */
 	const char *key;        /* last obtained key */
 	unsigned ignored_creation_time;
+	unsigned depth;
 };
 
 struct config_output {
@@ -609,11 +612,21 @@ static struct dm_config_node *_section(struct parser *p, struct dm_config_node *
 		return_NULL;
 
 	if (p->t == TOK_SECTION_B) {
-		match(TOK_SECTION_B);
-		while (p->t != TOK_SECTION_E) {
-			if (!(_section(p, root)))
-				return_NULL;
+		if (p->depth >= MAX_SECTION_DEPTH) {
+			log_error("Parse error at byte %" PRIptrdiff_t " (line %d): "
+				  "maximum section nesting depth exceeded.",
+				  p->tb - p->fb + 1, p->line);
+			return NULL;
 		}
+		match(TOK_SECTION_B);
+		p->depth++;
+		while (p->t != TOK_SECTION_E) {
+			if (!(_section(p, root))) {
+				p->depth--;
+				return_NULL;
+			}
+		}
+		p->depth--;
 		match(TOK_SECTION_E);
 	} else {
 		match(TOK_EQ);
