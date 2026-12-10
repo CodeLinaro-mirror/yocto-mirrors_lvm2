@@ -2591,8 +2591,10 @@ update_vginfo:
 	return info;
 }
 
-static void _lvmcache_destroy_info(struct lvmcache_info *info)
+static void _lvmcache_destroy_info(void *data)
 {
+	struct lvmcache_info *info = data;
+
 	_vginfo_detach_info(info);
 	info->dev->pvid[0] = 0;
 	label_destroy(info->label);
@@ -2611,7 +2613,7 @@ void lvmcache_destroy(struct cmd_context *cmd, int retain_orphans, int reset)
 	}
 
 	if (_pvid_hash) {
-		dm_hash_iter(_pvid_hash, (dm_hash_iterate_fn) _lvmcache_destroy_info);
+		dm_hash_iter(_pvid_hash, _lvmcache_destroy_info);
 		dm_hash_destroy(_pvid_hash);
 		_pvid_hash = NULL;
 	}
