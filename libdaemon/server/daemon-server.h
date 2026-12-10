@@ -80,9 +80,9 @@ static inline const char *daemon_request_str(request r, const char *path, const 
 typedef response (*handle_request)(struct daemon_state s, client_handle h, request r);
 
 typedef struct {
-	uint32_t log_config[DAEMON_LOG_TYPE_COUNT];
-	void *backend_state[DAEMON_LOG_TYPE_COUNT];
 	const char *name;
+	void *backend_state[DAEMON_LOG_TYPE_COUNT];
+	uint32_t log_config[DAEMON_LOG_TYPE_COUNT];
 } log_state;
 
 struct thread_state;

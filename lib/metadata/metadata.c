@@ -2301,7 +2301,7 @@ int vg_validate(struct volume_group *vg)
 	unsigned spare_count = 0;
 	size_t vg_name_len = strlen(vg->name);
 	size_t dev_name_len;
-	struct validate_hash vhash = { NULL };
+	struct validate_hash vhash = { 0 };
 
 	if (vg->alloc == ALLOC_CLING_BY_TAGS) {
 		log_error(INTERNAL_ERROR "VG %s allocation policy set to invalid cling_by_tags.",

@@ -62,11 +62,11 @@ struct dso_state {
 
 /* Facts from one status event; only dso_state survives between events. */
 struct raid_event {
-	uint64_t dead_devs[RAID_DEVS_ELEMS];
 	unsigned dead;
 	unsigned new_dead;
 	unsigned resynced;
 	unsigned recovered;
+	uint64_t dead_devs[RAID_DEVS_ELEMS];
 };
 
 DM_EVENT_LOG_FN("raid")
@@ -297,7 +297,7 @@ static int _raid_should_run_repair(struct dso_state *state,
 static int _process_raid_event(struct dso_state *state, const char *params,
 			       const char *device, const struct dm_info *dinfo)
 {
-	struct raid_event event = { { 0 } };
+	struct raid_event event = { 0 };
 	struct dm_status_raid *status;
 	int r = 1;
 

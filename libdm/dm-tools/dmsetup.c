@@ -1657,7 +1657,7 @@ out:
 
 static int _splitname(CMD_ARGS)
 {
-	struct dmsetup_report_obj obj = { NULL };
+	struct dmsetup_report_obj obj = { 0 };
 	int r;
 
 	if (!(obj.split_name = _get_split_name((argc == 2) ? argv[1] : "LVM",

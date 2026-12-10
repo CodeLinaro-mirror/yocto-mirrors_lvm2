@@ -338,7 +338,7 @@ static void _display_archive(struct cmd_context *cmd, const char *dir, struct ar
 	struct volume_group *vg = NULL;
 	struct format_instance *tf;
 	struct format_instance_ctx fic;
-	struct text_context tc = { NULL };
+	struct text_context tc = { 0 };
 	char path[PATH_MAX];
 	time_t when;
 	char *desc;

@@ -60,7 +60,7 @@ static const struct opt_name opt_names[ARG_COUNT + 1] = {
 /* create table of lv property names, e.g. lv_is_foo, and corresponding enum from lv_props.h */
 
 static const struct lv_prop _lv_props[LVP_COUNT + 1] = {
-	{ "" },
+	{ "", 0 },
 #define lvp(a) { "lv_" # a, a ## _LVP },
 #include "lv_props.h"
 #undef lvp
@@ -69,7 +69,7 @@ static const struct lv_prop _lv_props[LVP_COUNT + 1] = {
 /* create table of lv type names, e.g. linear and corresponding enum from lv_types.h */
 
 static const struct lv_type _lv_types[LVT_COUNT + 1] = {
-	{ "" },
+	{ "", 0 },
 #define lvt(a) { # a, a ## _LVT },
 #include "lv_types.h"
 #undef lvt

@@ -643,7 +643,7 @@ static void _daemon_cleanup(daemon_state s, int failed)
 void daemon_start(daemon_state s)
 {
 	int failed = 0;
-	log_state _log = { { 0 } };
+	log_state _log = { 0 };
 	thread_state _threads = { .next = NULL };
 	unsigned timeout_count = 0;
 	struct pollfd pfd;

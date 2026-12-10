@@ -36,8 +36,8 @@ struct ar_sigs {
 
 /* List of signals we want to allow/restore */
 static struct ar_sigs _ar_sigs[] = {
-	{ SIGINT, "SIGINT" },
-	{ SIGTERM, "SIGTERM" },
+	{ .sig = SIGINT, .name = "SIGINT" },
+	{ .sig = SIGTERM, .name = "SIGTERM" },
 };
 
 static void _catch_sigint(int unused __attribute__((unused)))
