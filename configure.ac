@@ -890,7 +890,13 @@ AS_IF([test "$ASAN" = "yes"], [
 	dnl -- make.tmpl.in adds SANITIZER_CFLAGS to CFLAGS for lib/tools/daemons.
 	dnl -- libdm/make.tmpl.in compiles separate %-san.o objects with SANITIZER_CFLAGS.
 	SANITIZER=asan
-	SANITIZER_CFLAGS="-fsanitize=address -fsanitize=undefined -fsanitize=bounds-strict -fno-omit-frame-pointer"
+	SANITIZER_CFLAGS="-fsanitize=address -fsanitize=undefined"
+	dnl -- -fsanitize=bounds-strict is a GCC spelling; other compilers
+	dnl -- provide the same checks as part of -fsanitize=undefined.
+	AC_TRY_CCFLAG([-fsanitize=bounds-strict], [HAVE_BOUNDS_STRICT])
+	AC_IF_YES([HAVE_BOUNDS_STRICT],
+		  [SANITIZER_CFLAGS="$SANITIZER_CFLAGS -fsanitize=bounds-strict"])
+	SANITIZER_CFLAGS="$SANITIZER_CFLAGS -fno-omit-frame-pointer"
 	SANITIZER_LDFLAGS="-fsanitize=address -fsanitize=undefined"
 	ELDFLAGS="$ELDFLAGS $SANITIZER_LDFLAGS"
 	CLDFLAGS="$CLDFLAGS -fno-sanitize=all"
