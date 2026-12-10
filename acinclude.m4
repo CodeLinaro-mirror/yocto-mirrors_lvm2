@@ -30,7 +30,7 @@ AC_DEFUN([AC_TRY_CCFLAG],
 			   [AS_VAR_SET([ac_cv_flag_$2], [no])])])
     CFLAGS=$ac_save_CFLAGS
     $2=AS_VAR_GET([ac_cv_flag_$2])
-    if test "$2" = yes; then
+    if test "$$2" = yes; then
         ifelse([$3], [], [:], [$3])
     else
         ifelse([$4], [], [:], [$4])
@@ -55,7 +55,7 @@ AC_DEFUN([AC_TRY_LDFLAGS],
 			[AS_VAR_SET([ac_cv_flag_$2], [no])])])
     LDFLAGS=$ac_save_LDFLAGS
     $2=AS_VAR_GET([ac_cv_flag_$2])
-    if test "$2" = yes; then
+    if test "$$2" = yes; then
         ifelse([$3], [], [:], [$3])
     else
         ifelse([$4], [], [:], [$4])
