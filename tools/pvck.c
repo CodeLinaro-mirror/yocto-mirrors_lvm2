@@ -348,7 +348,7 @@ static uint64_t mda2_size_from_offset(struct device *dev, uint64_t mda2_offset)
 
 struct devicefile {
 	int fd;
-	char path[0];
+	char path[];
 };
 
 static struct devicefile *get_devicefile(struct cmd_context *cmd, const char *path)
