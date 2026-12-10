@@ -1165,7 +1165,7 @@ static int _dump_label_and_pv_header(struct cmd_context *cmd, uint64_t labelsect
 	dlocn_offset += 16;
 
 	/* sanity check */
-	if ((void *)dlocn != (void *)(buf + dlocn_offset - lh_offset))
+	if ((void *)dlocn != (void *)(buf + (dlocn_offset - lh_offset)))
 		log_print("CHECK: problem with pv_header.disk_locn[%d] offset calculation", di);
 
 	while (htole64(dlocn->offset)) {
@@ -1236,7 +1236,7 @@ static int _dump_label_and_pv_header(struct cmd_context *cmd, uint64_t labelsect
 	pvhe_offset = dlocn_offset; /* from start of disk */
 
 	/* sanity check */
-	if ((void *)pvhe != (void *)(buf + pvhe_offset - lh_offset))
+	if ((void *)pvhe != (void *)(buf + (pvhe_offset - lh_offset)))
 		log_print("CHECK: problem with pv_header_extension offset calculation");
 
 	if (print_fields) {
@@ -1367,7 +1367,7 @@ static int _dump_mda_header(struct cmd_context *cmd, struct settings *set,
 	rlocn0_offset = mda_offset + 40; /* from start of disk */
 
 	/* sanity check */
-	if ((void *)rlocn0 != (void *)(buf + rlocn0_offset - mda_offset))
+	if ((void *)rlocn0 != (void *)(buf + (rlocn0_offset - mda_offset)))
 		log_print("CHECK: problem with rlocn0 offset calculation");
 
 	meta_offset = 0;
@@ -1384,7 +1384,7 @@ static int _dump_mda_header(struct cmd_context *cmd, struct settings *set,
 	rlocn1_offset = rlocn0_offset + 24;
 
 	/* sanity check */
-	if ((void *)rlocn1 != (void *)(buf + rlocn1_offset - mda_offset))
+	if ((void *)rlocn1 != (void *)(buf + (rlocn1_offset - mda_offset)))
 		log_print("CHECK: problem with rlocn1 offset calculation");
 
 	if (!_dump_raw_locn(dev, def, print_fields, rlocn1, 1, rlocn1_offset, mda_num, mda_offset, mda_size,
@@ -1992,7 +1992,7 @@ static int _repair_label_header(struct cmd_context *cmd, const char *repair,
 	pvh_offset = lh_offset + 32; /* from start of disk */
 
 	/* sanity check */
-	if ((void *)pvh != (void *)(buf + pvh_offset - lh_offset)) {
+	if ((void *)pvh != (void *)(buf + (pvh_offset - lh_offset))) {
 	        log_error("Problem with pv_header offset calculation.");
 	        return 0;
 	}
