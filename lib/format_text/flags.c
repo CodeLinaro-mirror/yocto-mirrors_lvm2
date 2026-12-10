@@ -247,7 +247,7 @@ int read_lvflags(uint64_t *status, const char *flags_str)
 	size_t len;
 	unsigned i;
 
-	do {
+	for (;;) {
 		if ((delim = strchr(flags_str, '+')))
 			len = delim - flags_str;
 		else
@@ -266,8 +266,11 @@ int read_lvflags(uint64_t *status, const char *flags_str)
 			return 0;  /* Unknown flag is incompatible */
 		}
 
+		if (!delim)
+			break;
+
 		flags_str = delim + 1;
-	}  while (delim);	/* Till no more flags in type appear */
+	}
 
 	return 1;
 }
