@@ -132,6 +132,79 @@ static void test_zero_size(void *fixture)
 	T_ASSERT(buf[0] == 'X'); /* untouched, not a terminator */
 }
 
+static void test_mounts_plain(void *fixture)
+{
+	char source[32], target[32];
+
+	(void) fixture;
+
+	T_ASSERT(_mounts_parse_line("/dev/sda1 /mnt ext4 rw 0 0",
+				    source, sizeof(source),
+				    target, sizeof(target)));
+	T_ASSERT(!strcmp(source, "/dev/sda1"));
+	T_ASSERT(!strcmp(target, "/mnt"));
+}
+
+static void test_mounts_escaped_source(void *fixture)
+{
+	char source[64], target[32];
+
+	(void) fixture;
+
+	/* The kernel escapes the source the same way as a mountinfo field. */
+	T_ASSERT(_mounts_parse_line(
+			 "/dev/disk/by-label/My\\040Disk /mnt ext4 rw 0 0",
+			 source, sizeof(source), target, sizeof(target)));
+	T_ASSERT(!strcmp(source, "/dev/disk/by-label/My Disk"));
+	T_ASSERT(!strcmp(target, "/mnt"));
+}
+
+static void test_mounts_escaped_target(void *fixture)
+{
+	char source[32], target[32];
+
+	(void) fixture;
+
+	T_ASSERT(_mounts_parse_line("/dev/sda1 /mnt\\040space ext4 rw 0 0",
+				    source, sizeof(source),
+				    target, sizeof(target)));
+	T_ASSERT(!strcmp(source, "/dev/sda1"));
+	T_ASSERT(!strcmp(target, "/mnt space"));
+}
+
+static void test_mounts_no_blank(void *fixture)
+{
+	char source[32], target[32];
+
+	(void) fixture;
+
+	/* A line with a single field is not a mounts entry. */
+	T_ASSERT(!_mounts_parse_line("/dev/sda1", source, sizeof(source),
+				     target, sizeof(target)));
+}
+
+static void test_mounts_source_short(void *fixture)
+{
+	char source[4], target[32];
+
+	(void) fixture;
+
+	T_ASSERT(!_mounts_parse_line("/dev/sda1 /mnt ext4 rw 0 0",
+				     source, sizeof(source),
+				     target, sizeof(target)));
+}
+
+static void test_mounts_target_short(void *fixture)
+{
+	char source[32], target[4];
+
+	(void) fixture;
+
+	T_ASSERT(!_mounts_parse_line("/dev/sda1 /mnt ext4 rw 0 0",
+				     source, sizeof(source),
+				     target, sizeof(target)));
+}
+
 #define T(path, desc, fn) \
 	register_test(ts, "/base/libdm/mountinfo/" path, desc, fn)
 
@@ -156,6 +229,18 @@ void mountinfo_tests(struct dm_list *all_tests)
 	  test_field_endings);
 	T("empty", "an empty field fits in one byte", test_empty_field);
 	T("zero", "a zero-size buffer is refused", test_zero_size);
+	T("mounts_plain", "/proc/self/mounts source and target",
+	  test_mounts_plain);
+	T("mounts_escaped_source", "a mounts source is decoded",
+	  test_mounts_escaped_source);
+	T("mounts_escaped_target", "a mounts mount point is decoded",
+	  test_mounts_escaped_target);
+	T("mounts_no_blank", "a single field is not a mounts entry",
+	  test_mounts_no_blank);
+	T("mounts_source_short", "a mounts source must fit its buffer",
+	  test_mounts_source_short);
+	T("mounts_target_short", "a mounts target must fit its buffer",
+	  test_mounts_target_short);
 
 	dm_list_add(all_tests, &ts->list);
 }

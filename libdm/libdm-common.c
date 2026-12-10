@@ -24,6 +24,7 @@
 #include <pthread.h>
 #include <sys/param.h>
 #include <sys/ioctl.h>
+#include <sys/sysmacros.h>
 #include <fcntl.h>
 #include <dirent.h>
 
@@ -66,6 +67,7 @@ union semun
 static char _dm_dir[PATH_MAX] = DEV_DIR DM_DIR;
 static char _sysfs_dir[PATH_MAX] = "/sys/";
 static const char _mountinfo[] = "/proc/self/mountinfo";
+static const char _mounts[] = "/proc/self/mounts";
 
 #define DM_MAX_UUID_PREFIX_LEN	15
 static char _default_uuid_prefix[DM_MAX_UUID_PREFIX_LEN + 1] = "LVM-";
@@ -2086,6 +2088,56 @@ static int _mountinfo_parse_line(const char *line, unsigned *maj, unsigned *min,
 }
 
 /*
+ * A kernel without mountinfo: /proc/self/mounts reports no device
+ * numbers, so resolve each entry's device by stat()ing its source, and
+ * skip what does not stat() back to a block device.
+ */
+static int _mounts_walk(dm_mountinfo_line_callback_fn read_fn, void *cb_data)
+{
+	char source[PATH_MAX]; /* unmangled mount source */
+	char target[PATH_MAX]; /* unmangled mount point; PATH_MAX has '\0' */
+	char *buffer = NULL;
+	size_t buffer_size = 0;
+	unsigned maj, min;
+	struct stat st;
+	FILE *mounts;
+	int r = 1;
+
+	if (!(mounts = fopen(_mounts, "r"))) {
+		if (errno == ENOENT)
+			log_sys_debug("fopen", _mounts);
+		else
+			log_sys_error("fopen", _mounts);
+		return 0;
+	}
+
+	while (getline(&buffer, &buffer_size, mounts) > 0) {
+		if (!_mounts_parse_line(buffer, source, sizeof(source),
+					target, sizeof(target)))
+			continue;
+
+		if (stat(source, &st) || !S_ISBLK(st.st_mode))
+			continue;
+
+		maj = major(st.st_rdev);
+		min = minor(st.st_rdev);
+
+		if (!read_fn(buffer, maj, min, target, cb_data)) {
+			stack;
+			r = 0;
+			break;
+		}
+	}
+
+	free(buffer);
+
+	if (fclose(mounts))
+		log_sys_error("fclose", _mounts);
+
+	return r;
+}
+
+/*
  * Walk /proc/self/mountinfo and call read_fn for each parsed line, with
  * the major/minor the kernel reports and the unmangled mount point.  A
  * line that cannot be parsed, or whose mount point does not fit
@@ -2108,6 +2160,9 @@ static int _mountinfo_parse_line(const char *line, unsigned *maj, unsigned *min,
  * reports the device its superblock opened, so comparing this pair
  * answers "is this mount that device" directly.  getmntent_r() parses
  * only the mounts format, so the octal decoder stays.
+ *
+ * Before 2.6.26 no kernel had mountinfo: _mounts_walk() then resolves
+ * each entry's device by stat()ing its source, accepting the risk above.
  */
 int dm_mountinfo_read(dm_mountinfo_line_callback_fn read_fn, void *cb_data)
 {
@@ -2119,11 +2174,16 @@ int dm_mountinfo_read(dm_mountinfo_line_callback_fn read_fn, void *cb_data)
 	int r = 1;
 
 	if (!(minfo = fopen(_mountinfo, "r"))) {
-		if (errno != ENOENT)
+		if (errno != ENOENT) {
 			log_sys_error("fopen", _mountinfo);
-		else
-			log_sys_debug("fopen", _mountinfo);
-		return 0;
+			return 0;
+		}
+
+		log_sys_debug("fopen", _mountinfo);
+
+		/* ENOENT is a kernel before 2.6.26, the only one without
+		 * mountinfo. */
+		return _mounts_walk(read_fn, cb_data);
 	}
 
 	/*

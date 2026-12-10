@@ -16,11 +16,12 @@
 #define LIBDM_MOUNTINFO_H
 
 #include <stddef.h>
+#include <string.h>
 
 /*
- * Field helpers for /proc/self/mountinfo.  They are static in this header
- * so the unit test compiles the same code libdm runs; the parser that
- * uses them stays in libdm-common.c.
+ * Field helpers for /proc/self/mountinfo and /proc/self/mounts.  They are
+ * static in this header so the unit test compiles the same code libdm
+ * runs; the parser that uses them stays in libdm-common.c.
  */
 
 static int _is_octal(int a)
@@ -59,6 +60,28 @@ static int _unmangle_mountinfo_string(const char *src, char *buf,
 
 	/* The field ended only if every byte of it was consumed. */
 	return _is_mountinfo_field_end(*src);
+}
+
+/*
+ * Split one /proc/self/mounts line into the unmangled device source and
+ * mount point, its first two blank-separated fields.  The kernel escapes
+ * blanks and backslashes in both fields the same way it does in
+ * mountinfo, so the decoder above applies to either.  Returns 0 when a
+ * field is missing or does not fit its buffer.
+ */
+static int _mounts_parse_line(const char *line, char *source,
+			      size_t source_size, char *target,
+			      size_t target_size)
+{
+	const char *field;
+
+	if (!(field = strchr(line, ' ')))
+		return 0;
+
+	if (!_unmangle_mountinfo_string(line, source, source_size))
+		return 0;
+
+	return _unmangle_mountinfo_string(field + 1, target, target_size);
 }
 
 #endif
