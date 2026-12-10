@@ -1761,9 +1761,9 @@ struct out_baton {
 
 #define MAX_COMMENT_LINE 512
 
-static int _copy_one_line(const char *comment, char *line, int *pos, int len)
+static int _copy_one_line(const char *comment, char *line, size_t *pos, size_t len)
 {
-	int p;
+	size_t p;
 	int i = 0;
 	char c;
 
@@ -1882,7 +1882,7 @@ static int _out_prefix_fn(const struct dm_config_node *cn, const char *line, voi
 			fprintf(out->fp, "%s# %s", line, cfg_def->deprecation_comment);
 
 		if (cfg_def->comment) {
-			int pos = 0;
+			size_t pos = 0;
 			while (_copy_one_line(cfg_def->comment, commentline, &pos, strlen(cfg_def->comment))) {
 				const char *comment;
 
@@ -1973,7 +1973,7 @@ static int _out_line_list(const struct dm_config_node *cn, const char *line, str
 	char summary[MAX_COMMENT_LINE+1];
 	char version[9] = { 0 };
 	const struct cfg_def_item *cfg_def = NULL;
-	int pos = 0;
+	size_t pos = 0;
 	const char *val = NULL;
 	const char *summary_text = summary;
 
@@ -2016,7 +2016,7 @@ static int _out_line_list(const struct dm_config_node *cn, const char *line, str
 static int _out_line_tree(const struct dm_config_node *cn, const char *line, struct out_baton *out)
 {
 	const struct cfg_def_item *cfg_def = NULL;
-	int space_prefix_len = 0;
+	size_t space_prefix_len = 0;
 	const char *p;
 	size_t len;
 
@@ -2078,7 +2078,7 @@ static int _out_line_tree(const struct dm_config_node *cn, const char *line, str
 			/* print with # at the front to comment out the line */
 			if (_should_print_cfg_with_undef_def_val(out, cfg_def, cn)) {
 				space_prefix_len = strspn(line, "\t ");
-				fprintf(out->fp, "%.*s%s%s\n", space_prefix_len, line, "# ",
+				fprintf(out->fp, "%.*s%s%s\n", (int) space_prefix_len, line, "# ",
 					line + space_prefix_len);
 			}
 			return 1;

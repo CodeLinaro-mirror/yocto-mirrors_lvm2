@@ -1488,8 +1488,8 @@ int vg_mark_partial_lvs(struct volume_group *vg, int clear);
 struct vgcreate_params {
 	const char *vg_name;
 	uint32_t extent_size;
-	size_t max_pv;
-	size_t max_lv;
+	uint32_t max_pv;
+	uint32_t max_lv;
 	alloc_policy_t alloc;
 	int clustered; /* FIXME: put this into a 'status' variable instead? */
 	uint32_t vgmetadatacopies;

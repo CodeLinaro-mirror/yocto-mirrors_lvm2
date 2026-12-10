@@ -189,7 +189,7 @@ void persist_key_file_remove_name(struct cmd_context *cmd, const char *vg_name)
 	struct dirent *de;
 	char path[PATH_MAX] = { 0 };
 	char name[PATH_MAX] = { 0 };
-	int namelen;
+	size_t namelen;
 
 	if (dm_snprintf(name, sizeof(name), "persist_key_%s", vg_name) < 0)
 		return;

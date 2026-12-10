@@ -803,7 +803,7 @@ static void _append_oo_definition_line(const char *new_line)
 	struct oo_line *oo;
 	char *old_line;
 	char *line;
-	int len;
+	size_t len;
 
 	oo = &_oo_lines[_oo_line_count - 1];
 
@@ -1379,7 +1379,7 @@ static void _create_val_names_alpha(void)
 	qsort(val_names_alpha, VAL_COUNT, sizeof(*val_names_alpha), _val_name_sort_compare);
 }
 
-static int _copy_line(const char **line, size_t max_line, int *position)
+static size_t _copy_line(const char **line, size_t max_line, size_t *position)
 {
 	size_t len;
 
@@ -1443,7 +1443,7 @@ int define_commands(struct cmd_context *cmdtool, const char *run_name)
 	int prev_was_oo_def = 0;
 	int prev_was_oo = 0;
 	int prev_was_op = 0;
-	int copy_pos = 0;
+	size_t copy_pos = 0;
 	int skip = 0;
 	int i;
 	uint16_t lvm_command_enum;

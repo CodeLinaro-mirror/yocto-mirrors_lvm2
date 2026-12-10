@@ -4355,7 +4355,7 @@ int lvconvert_combine_split_snapshot_cmd(struct cmd_context *cmd, int argc, char
 	const char *lvname2_orig;
 	const char *lvname1_split;
 	char *vglv;
-	int vglv_sz;
+	size_t vglv_sz;
 
 	/*
 	 * Hack to accommodate an old parsing quirk that allowed the

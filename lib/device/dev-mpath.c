@@ -195,7 +195,7 @@ static void _read_wwid_exclusions(void)
 	/* for each wwid in ignored, remove it from wwid_hash */
 
 	dm_list_iterate_items(sl, &_ignored) {
-		dm_hash_remove_binary(_wwid_hash_tab, sl->str, strlen(sl->str));
+		dm_hash_remove_binary(_wwid_hash_tab, sl->str, (uint32_t) strlen(sl->str));
 		rem_count++;
 	}
 
@@ -245,7 +245,7 @@ static void _read_wwid_file(const char *config_wwids_file, int *entries)
 		if ((p = strchr(wwid, '/')))
 			*p = '\0';
 
-		(void) dm_hash_insert_binary(_wwid_hash_tab, wwid, strlen(wwid), (void *)(uintptr_t)1);
+		(void) dm_hash_insert_binary(_wwid_hash_tab, wwid, (uint32_t) strlen(wwid), (void *)(uintptr_t)1);
 		count++;
 	}
 
@@ -607,7 +607,7 @@ lookup:
 		else
 			wwid = dw->id;
 
-		if (dm_hash_lookup_binary(_wwid_hash_tab, wwid, strlen(wwid))) {
+		if (dm_hash_lookup_binary(_wwid_hash_tab, wwid, (uint32_t) strlen(wwid))) {
 			full_wwid = dw->id;
 			goto found;
 		}
@@ -630,7 +630,7 @@ lookup:
 	 */
 	if (dev_is_nvme(dev)) {
 		if (dev_read_sys_wwid(cmd, dev, idbuf, sizeof(idbuf), NULL) &&
-		    dm_hash_lookup_binary(_wwid_hash_tab, idbuf, strlen(idbuf))) {
+		    dm_hash_lookup_binary(_wwid_hash_tab, idbuf, (uint32_t) strlen(idbuf))) {
 			full_wwid = idbuf;
 			goto found;
 		}
@@ -643,7 +643,7 @@ lookup:
 		else
 			wwid = dw->id;
 
-		if (dm_hash_lookup_binary(_wwid_hash_tab, wwid, strlen(wwid))) {
+		if (dm_hash_lookup_binary(_wwid_hash_tab, wwid, (uint32_t) strlen(wwid))) {
 			full_wwid = dw->id;
 			goto found;
 		}

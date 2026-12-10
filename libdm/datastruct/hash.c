@@ -19,8 +19,8 @@
 struct dm_hash_node {
 	struct dm_hash_node *next;
 	void *data;
+	size_t keylen;
 	unsigned data_len;
-	unsigned keylen;
 	unsigned hash;
 	char key[];
 };
@@ -45,7 +45,7 @@ struct dm_hash_table {
 #define get16bits_aligned(d) get16bits_bytes(d)
 #endif
 
-static struct dm_hash_node *_create_node(const void *key, unsigned len)
+static struct dm_hash_node *_create_node(const void *key, size_t len)
 {
 	struct dm_hash_node *n = malloc(sizeof(*n) + len);
 
@@ -63,11 +63,12 @@ static struct dm_hash_node *_create_node(const void *key, unsigned len)
  *
  * Aligned keys use a uint16_t load; unaligned keys use byte loads.
  */
-static unsigned _hash(const void *key, unsigned len)
+static unsigned _hash(const void *key, size_t len)
 {
 	const uint8_t *str = key;
-	unsigned hash = 0, i;
-	unsigned sz = len / 2;
+	unsigned hash = 0;
+	size_t i;
+	size_t sz = len / 2;
 
 	if ((uintptr_t) str & 1) {
 		for (i = 0; i < sz; ++i) {
@@ -153,7 +154,7 @@ void dm_hash_destroy(struct dm_hash_table *t)
 }
 
 static struct dm_hash_node **_findh(struct dm_hash_table *t, const void *key,
-				    uint32_t len, unsigned hash)
+				    size_t len, unsigned hash)
 {
 	struct dm_hash_node **c;
 
@@ -173,7 +174,7 @@ static struct dm_hash_node **_findh(struct dm_hash_table *t, const void *key,
 }
 
 static struct dm_hash_node **_find(struct dm_hash_table *t, const void *key,
-				   uint32_t len)
+				   size_t len)
 {
 	return _findh(t, key, len, _hash(key, len));
 }
@@ -225,22 +226,22 @@ void dm_hash_remove_binary(struct dm_hash_table *t, const void *key,
 
 void *dm_hash_lookup(struct dm_hash_table *t, const char *key)
 {
-	return dm_hash_lookup_binary(t, key, strlen(key) + 1);
+	return dm_hash_lookup_binary(t, key, (uint32_t) (strlen(key) + 1));
 }
 
 int dm_hash_insert(struct dm_hash_table *t, const char *key, void *data)
 {
-	return dm_hash_insert_binary(t, key, strlen(key) + 1, data);
+	return dm_hash_insert_binary(t, key, (uint32_t) (strlen(key) + 1), data);
 }
 
 void dm_hash_remove(struct dm_hash_table *t, const char *key)
 {
-	dm_hash_remove_binary(t, key, strlen(key) + 1);
+	dm_hash_remove_binary(t, key, (uint32_t) (strlen(key) + 1));
 }
 
 static struct dm_hash_node **_find_str_with_val(struct dm_hash_table *t,
 					        const void *key, const void *val,
-					        uint32_t len, uint32_t val_len)
+					        size_t len, uint32_t val_len)
 {
 	struct dm_hash_node **c;
 	unsigned h;
@@ -266,7 +267,7 @@ int dm_hash_insert_allow_multiple(struct dm_hash_table *t, const char *key,
 {
 	struct dm_hash_node *n;
 	struct dm_hash_node *first;
-	int len = strlen(key) + 1;
+	size_t len = strlen(key) + 1;
 	unsigned h;
 
 	n = _create_node(key, len);
@@ -340,7 +341,7 @@ void *dm_hash_lookup_with_count(struct dm_hash_table *t, const char *key, int *c
 {
 	struct dm_hash_node **c;
 	struct dm_hash_node **c1 = NULL;
-	uint32_t len = strlen(key) + 1;
+	size_t len = strlen(key) + 1;
 	unsigned h;
 
 	*count = 0;
