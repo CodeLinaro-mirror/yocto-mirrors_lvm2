@@ -35,7 +35,7 @@ static unsigned _feature_mask;
 
 #define SEG_LOG_ERROR(t, p...) \
         log_error(t " segment %s of logical volume %s.", ## p,	\
-                  dm_config_parent_name(sn), seg->lv->name), 0;
+                  dm_config_parent_name(sn), seg->lv->name), 0
 
 static int _cache_out_line(const char *line, void *_f)
 {

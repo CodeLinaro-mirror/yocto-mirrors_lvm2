@@ -32,7 +32,7 @@ static const char _thin_module[] = "thin";
  */
 #define SEG_LOG_ERROR(t, p...) \
 	log_error(t " segment %s of logical volume %s.", ## p, \
-		  dm_config_parent_name(sn), seg->lv->name), 0;
+		  dm_config_parent_name(sn), seg->lv->name), 0
 
 /* TODO: using static field here, maybe should be a part of segment_type */
 static unsigned _feature_mask;
