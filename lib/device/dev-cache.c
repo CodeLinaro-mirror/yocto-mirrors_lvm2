@@ -222,10 +222,10 @@ static int _compare_paths(const char *path0, const char *path1)
 		return r;
 
 	/* Return the path with fewer slashes */
-	for (p = path0; p++; p = (const char *) strchr(p, '/'))
+	for (p = path0; p; p = (const char *) strchr(p + 1, '/'))
 		slash0++;
 
-	for (p = path1; p++; p = (const char *) strchr(p, '/'))
+	for (p = path1; p; p = (const char *) strchr(p + 1, '/'))
 		slash1++;
 
 	if (slash0 < slash1)
