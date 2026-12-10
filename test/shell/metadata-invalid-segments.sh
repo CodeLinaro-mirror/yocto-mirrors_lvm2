@@ -195,6 +195,7 @@ sed -e "s/^guest {/$vg {/" -e "s#device = \"/dev/sdx\"#device = \"$dev1\"#" \
 not vgcfgrestore --test -f "$CRAFTED/raidmeta" "$vg" 2>"$CRAFTED/raidmeta.err"
 grep "Cannot use RAID metadata LV" "$CRAFTED/raidmeta.err"
 
+if lvm segtypes 2>/dev/null | grep thin$ >/dev/null; then
 # ANT-2026-HCCPSV9Q: a thin LV that merges into a pool which has no origin.
 # The sub-LV walk runs during import, before validation could reject the
 # metadata; without the NULL guard it dereferences a NULL origin here.
@@ -434,6 +435,9 @@ vgcfgrestore --force --test -f "$CRAFTED/thinpair" "$vg" \
 	2>"$CRAFTED/thinpair.err" || rc=$?
 test "$rc" -lt 128
 grep "merge LV is merging another snapshot" "$CRAFTED/thinpair.err"
+else
+  echo "Skipping thin metadata checks: thin is not built-in"
+fi
 
 # ANT-2026-BLQFZ1FN: two old-style snapshot segments name the same origin.
 # The second init_snapshot_merge() overwrites origin->snapshot, so the
