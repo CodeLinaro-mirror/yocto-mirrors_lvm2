@@ -9060,7 +9060,7 @@ fi
 printf '%s\n' "$ac_cv_flag_HAVE_PIE" >&6; }
     CFLAGS=$ac_save_CFLAGS
     HAVE_PIE=$ac_cv_flag_HAVE_PIE
-    if test "HAVE_PIE" = yes; then
+    if test "$HAVE_PIE" = yes; then
         :
     else
         :
@@ -9103,7 +9103,7 @@ fi
 printf '%s\n' "$ac_cv_flag_HAVE_FULL_RELRO" >&6; }
     LDFLAGS=$ac_save_LDFLAGS
     HAVE_FULL_RELRO=$ac_cv_flag_HAVE_FULL_RELRO
-    if test "HAVE_FULL_RELRO" = yes; then
+    if test "$HAVE_FULL_RELRO" = yes; then
         :
     else
         :
@@ -11211,7 +11211,7 @@ fi
 printf '%s\n' "$ac_cv_flag_HAVE_WJUMP" >&6; }
     CFLAGS=$ac_save_CFLAGS
     HAVE_WJUMP=$ac_cv_flag_HAVE_WJUMP
-    if test "HAVE_WJUMP" = yes; then
+    if test "$HAVE_WJUMP" = yes; then
         :
     else
         :
@@ -11253,7 +11253,7 @@ fi
 printf '%s\n' "$ac_cv_flag_HAVE_WCLOBBERED" >&6; }
     CFLAGS=$ac_save_CFLAGS
     HAVE_WCLOBBERED=$ac_cv_flag_HAVE_WCLOBBERED
-    if test "HAVE_WCLOBBERED" = yes; then
+    if test "$HAVE_WCLOBBERED" = yes; then
         :
     else
         :
@@ -11295,7 +11295,7 @@ fi
 printf '%s\n' "$ac_cv_flag_HAVE_WSYNCNAND" >&6; }
     CFLAGS=$ac_save_CFLAGS
     HAVE_WSYNCNAND=$ac_cv_flag_HAVE_WSYNCNAND
-    if test "HAVE_WSYNCNAND" = yes; then
+    if test "$HAVE_WSYNCNAND" = yes; then
         :
     else
         :
@@ -11809,7 +11809,53 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
 	LDFLAGS="$ac_save_LDFLAGS"
 
 				SANITIZER=asan
-	SANITIZER_CFLAGS="-fsanitize=address -fsanitize=undefined -fsanitize=bounds-strict -fno-omit-frame-pointer"
+	SANITIZER_CFLAGS="-fsanitize=address -fsanitize=undefined"
+
+
+    ac_save_CFLAGS=$CFLAGS
+    CFLAGS=-fsanitize=bounds-strict
+    { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether $CC accepts -fsanitize=bounds-strict flag" >&5
+printf %s "checking whether $CC accepts -fsanitize=bounds-strict flag... " >&6; }
+if test ${ac_cv_flag_HAVE_BOUNDS_STRICT+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"
+then :
+  ac_cv_flag_HAVE_BOUNDS_STRICT=yes
+else case e in #(
+  e) ac_cv_flag_HAVE_BOUNDS_STRICT=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
+esac
+fi
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_flag_HAVE_BOUNDS_STRICT" >&5
+printf '%s\n' "$ac_cv_flag_HAVE_BOUNDS_STRICT" >&6; }
+    CFLAGS=$ac_save_CFLAGS
+    HAVE_BOUNDS_STRICT=$ac_cv_flag_HAVE_BOUNDS_STRICT
+    if test "$HAVE_BOUNDS_STRICT" = yes; then
+        :
+    else
+        :
+    fi
+
+	if test "$HAVE_BOUNDS_STRICT" = yes
+then :
+  SANITIZER_CFLAGS="$SANITIZER_CFLAGS -fsanitize=bounds-strict"
+fi
+	SANITIZER_CFLAGS="$SANITIZER_CFLAGS -fno-omit-frame-pointer"
 	SANITIZER_LDFLAGS="-fsanitize=address -fsanitize=undefined"
 	ELDFLAGS="$ELDFLAGS $SANITIZER_LDFLAGS"
 	CLDFLAGS="$CLDFLAGS -fno-sanitize=all"
@@ -13216,7 +13262,7 @@ fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_have_blkid_sublks_fsinfo" >&5
 printf '%s\n' "$ac_cv_have_blkid_sublks_fsinfo" >&6; }
 
-		if test $ac_cv_have_blkid_sublks_fsinfo = yes
+		if test "$ac_cv_have_blkid_sublks_fsinfo" = yes
 then :
 
 printf '%s\n' "#define HAVE_BLKID_SUBLKS_FSINFO 1" >>confdefs.h
@@ -13400,7 +13446,7 @@ printf '%s\n' "$ac_cv_have_libnvme_csi" >&6; }
 		if test "$NVME_WWID" != "no"
 then :
 
-		      if test $ac_cv_have_libnvme_csi = yes
+		      if test "$ac_cv_have_libnvme_csi" = yes
 then :
   NVME_WWID="yes"
 
@@ -14963,7 +15009,7 @@ fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_have_pthread_setname_np" >&5
 printf '%s\n' "$ac_cv_have_pthread_setname_np" >&6; }
 
-if test $ac_cv_have_pthread_setname_np = yes
+if test "$ac_cv_have_pthread_setname_np" = yes
 then :
 
 printf '%s\n' "#define HAVE_PTHREAD_SETNAME_NP 1" >>confdefs.h
@@ -15276,7 +15322,7 @@ printf %s "checking whether to use BLKZEROOUT for device zeroing... " >&6; }
 if test "$BLKZEROOUT" = "yes"
 then :
 
-	if test $ac_cv_have_blkzeroout = yes
+	if test "$ac_cv_have_blkzeroout" = yes
 then :
 
 printf '%s\n' "#define HAVE_BLKZEROOUT 1" >>confdefs.h
@@ -15411,7 +15457,7 @@ fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_stat_st_ctim" >&5
 printf '%s\n' "$ac_cv_stat_st_ctim" >&6; }
 
-if test $ac_cv_stat_st_ctim = yes
+if test "$ac_cv_stat_st_ctim" = yes
 then :
 
 printf '%s\n' "#define HAVE_STAT_ST_CTIM 1" >>confdefs.h
